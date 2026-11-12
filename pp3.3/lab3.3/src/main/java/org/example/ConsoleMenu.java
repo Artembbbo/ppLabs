@@ -4,6 +4,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
 import java.util.Scanner;
 
 public class ConsoleMenu {
@@ -12,25 +13,34 @@ public class ConsoleMenu {
     private final FileManager fileManager;
     private final XmlManager xmlManager;
     private final JsonManager jsonManager;
+    private final CryptoManager cryptoManager;
+    private final ArchiveManager archiveManager;
+
     private final String txtFilePath;
     private final String xmlFilePath;
     private final String xsdFilePath;
     private final String jsonFilePath;
     private final Scanner scanner;
 
+    private String adminPasswordMd5Hash;
+
     public ConsoleMenu(AbstractStorage listStorage, AbstractStorage mapStorage,
                        FileManager fileManager, XmlManager xmlManager, JsonManager jsonManager,
+                       CryptoManager cryptoManager, ArchiveManager archiveManager,
                        String txtFilePath, String xmlFilePath, String xsdFilePath, String jsonFilePath) {
         this.listStorage = listStorage;
         this.mapStorage = mapStorage;
         this.fileManager = fileManager;
         this.xmlManager = xmlManager;
         this.jsonManager = jsonManager;
+        this.cryptoManager = cryptoManager;
+        this.archiveManager = archiveManager;
         this.txtFilePath = txtFilePath;
         this.xmlFilePath = xmlFilePath;
         this.xsdFilePath = xsdFilePath;
         this.jsonFilePath = jsonFilePath;
         this.scanner = new Scanner(System.in);
+        this.adminPasswordMd5Hash = cryptoManager.hashPasswordMd5("admin123");
     }
 
     public void start() {
@@ -59,6 +69,11 @@ public class ConsoleMenu {
                 case "10" -> xmlManager.readFromXml(xmlFilePath, xsdFilePath, listStorage, mapStorage);
                 case "11" -> jsonManager.writeToJson(jsonFilePath, listStorage);
                 case "12" -> jsonManager.readFromJson(jsonFilePath, listStorage, mapStorage);
+                case "13" -> passwordMd5Menu();
+                case "14" -> encryptDataFile();
+                case "15" -> decryptDataFile();
+                case "16" -> createArchivesMenu();
+                case "17" -> extractZipMenu();
                 case "0" -> {
                     System.out.println("Выход из программы...");
                     return;
@@ -82,10 +97,101 @@ public class ConsoleMenu {
         System.out.println("10. Загрузить данные из XML файла (с проверкой XSD)");
         System.out.println("11. Сохранить данные в JSON файл");
         System.out.println("12. Загрузить данные из JSON файла");
+        System.out.println("--- Безопасность и Архивация ---");
+        System.out.println("13. Работа с паролем (MD5 хеширование и проверка)");
+        System.out.println("14. Зашифровать файл данных (AES с ключом)");
+        System.out.println("15. Расшифровать файл данных (AES с ключом)");
+        System.out.println("16. Заархивировать файлы данных (ZIP и JAR)");
+        System.out.println("17. Распаковать ZIP-архив");
         System.out.println("0. Выход");
         System.out.print("Выберите действие: ");
     }
 
+    private void passwordMd5Menu() {
+        System.out.println("\n--- MD5 Хеширование пароля ---");
+        System.out.println("Текущий MD5-хеш пароля в системе: " + adminPasswordMd5Hash);
+        System.out.println("1. Проверить пароль (по умолчанию: admin123)");
+        System.out.println("2. Установить новый пароль и пересчитать MD5");
+        System.out.print("Выберите действие: ");
+        String subChoice = scanner.nextLine().trim();
+
+        if ("1".equals(subChoice)) {
+            System.out.print("Введите пароль для проверки: ");
+            String input = scanner.nextLine();
+            System.out.println("Введенный MD5: " + cryptoManager.hashPasswordMd5(input));
+            if (cryptoManager.verifyPasswordMd5(input, adminPasswordMd5Hash)) {
+                System.out.println("Доступ разрешен! Пароль верный.");
+            } else {
+                System.out.println("Ошибка: Неверный пароль.");
+            }
+        } else if ("2".equals(subChoice)) {
+            System.out.print("Введите новый пароль: ");
+            String newPass = scanner.nextLine();
+            if (newPass.isBlank()) {
+                System.out.println("Пароль не может быть пустым.");
+                return;
+            }
+            adminPasswordMd5Hash = cryptoManager.hashPasswordMd5(newPass);
+            System.out.println("Пароль обновлен. Новый MD5-хеш: " + adminPasswordMd5Hash);
+        }
+    }
+
+    private void encryptDataFile() {
+        System.out.println("\n--- Шифрование файла (AES) ---");
+        String source = chooseDataFile();
+        if (source == null) return;
+
+        System.out.print("Введите секретный ключ шифрования: ");
+        String key = scanner.nextLine();
+        if (key.isEmpty()) {
+            System.out.println("Ключ не может быть пустым.");
+            return;
+        }
+        String encryptedPath = source + ".enc";
+        cryptoManager.encryptFile(source, encryptedPath, key);
+    }
+
+    private void decryptDataFile() {
+        System.out.println("\n--- Расшифровка файла (AES) ---");
+        String source = chooseDataFile();
+        if (source == null) return;
+
+        String encryptedPath = source + ".enc";
+        System.out.print("Введите секретный ключ для расшифровки: ");
+        String key = scanner.nextLine();
+
+        String decryptedPath = "decrypted_" + source;
+        cryptoManager.decryptFile(encryptedPath, decryptedPath, key);
+    }
+
+    private String chooseDataFile() {
+        System.out.println("Выберите файл:");
+        System.out.println("1. " + txtFilePath);
+        System.out.println("2. " + xmlFilePath);
+        System.out.println("3. " + jsonFilePath);
+        System.out.print("Ваш выбор: ");
+        return switch (scanner.nextLine().trim()) {
+            case "1" -> txtFilePath;
+            case "2" -> xmlFilePath;
+            case "3" -> jsonFilePath;
+            default -> {
+                System.out.println("Неверный выбор файла.");
+                yield null;
+            }
+        };
+    }
+
+    private void createArchivesMenu() {
+        System.out.println("\n--- Архивация файлов проекта ---");
+        List<String> filesToArchive = List.of(txtFilePath, xmlFilePath, xsdFilePath, jsonFilePath);
+        archiveManager.createZipArchive(filesToArchive, "dishwashers_backup.zip");
+        archiveManager.createJarArchive(filesToArchive, "dishwashers_backup.jar");
+    }
+
+    private void extractZipMenu() {
+        System.out.println("\n--- Распаковка ZIP-архива ---");
+        archiveManager.extractZipArchive("dishwashers_backup.zip", "extracted_backup");
+    }
     private void addNewDishwasher() {
         System.out.println("\n--- Добавление новой записи ---");
         int id = readInt("Введите ID (целое положительное число): ", 1, Integer.MAX_VALUE);

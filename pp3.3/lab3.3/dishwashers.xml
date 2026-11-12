@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<dishwashers>
+    <dishwasher id="1">
+        <brand>Bosch</brand>
+        <model>SMV4HVX31E</model>
+        <installationType>Встраиваемая</installationType>
+        <capacitySets>13</capacitySets>
+        <energyClass>A++</energyClass>
+        <waterConsumption>9.5</waterConsumption>
+        <releaseDate>12.03.2024</releaseDate>
+        <price>64990.00</price>
+    </dishwasher>
+    <dishwasher id="2">
+        <brand>Electrolux</brand>
+        <model>EES948300L</model>
+        <installationType>Встраиваемая</installationType>
+        <capacitySets>14</capacitySets>
+        <energyClass>A+++</energyClass>
+        <waterConsumption>10.5</waterConsumption>
+        <releaseDate>05.11.2023</releaseDate>
+        <price>72500.50</price>
+    </dishwasher>
+    <dishwasher id="3">
+        <brand>Beko</brand>
+        <model>DFN28422X</model>
+        <installationType>Отдельностоящая</installationType>
+        <capacitySets>14</capacitySets>
+        <energyClass>A++</energyClass>
+        <waterConsumption>11.0</waterConsumption>
+        <releaseDate>20.08.2024</releaseDate>
+        <price>41900.00</price>
+    </dishwasher>
+    <dishwasher id="4">
+        <brand>Midea</brand>
+        <model>MCFD55320W</model>
+        <installationType>Компактная</installationType>
+        <capacitySets>6</capacitySets>
+        <energyClass>A+</energyClass>
+        <waterConsumption>6.5</waterConsumption>
+        <releaseDate>15.01.2025</releaseDate>
+        <price>25400.00</price>
+    </dishwasher>
+</dishwashers>
