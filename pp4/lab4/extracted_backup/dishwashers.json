@@ -1,0 +1,46 @@
+  [
+    {
+      "installationType": "Встраиваемая",
+      "capacitySets": 13,
+      "energyClass": "A++",
+      "waterConsumption": 9.5,
+      "id": 1,
+      "brand": "Bosch",
+      "model": "SMV4HVX31E",
+      "releaseDate": "12.03.2024",
+      "price": 64990.0
+    },
+    {
+      "installationType": "Встраиваемая",
+      "capacitySets": 14,
+      "energyClass": "A+++",
+      "waterConsumption": 10.5,
+      "id": 2,
+      "brand": "Electrolux",
+      "model": "EES948300L",
+      "releaseDate": "05.11.2023",
+      "price": 72500.5
+    },
+    {
+      "installationType": "Отдельностоящая",
+      "capacitySets": 14,
+      "energyClass": "A++",
+      "waterConsumption": 11.0,
+      "id": 3,
+      "brand": "Beko",
+      "model": "DFN28422X",
+      "releaseDate": "20.08.2024",
+      "price": 41900.0
+    },
+    {
+      "installationType": "Компактная",
+      "capacitySets": 6,
+      "energyClass": "A+",
+      "waterConsumption": 6.5,
+      "id": 4,
+      "brand": "Midea",
+      "model": "MCFD55320W",
+      "releaseDate": "15.01.2025",
+      "price": 25400.0
+    }
+  ]
